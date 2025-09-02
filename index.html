@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess The Song</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background: #f8f8f8;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 12px 24px;
+      margin: 10px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    .play-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .reveal-btn {
+      background: #2196F3;
+      color: white;
+    }
+
+    .pause-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    .next-btn {
+      background: #ff9800;
+      color: white;
+    }
+
+    .prev-btn {
+      background: #9c27b0;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🎵 Guess The Song 🎵</h1>
+
+  <!-- Audio Player -->
+  <audio id="song"></audio>
+
+  <div>
+    <button class="play-btn" onclick="playIntro()">▶ Play Intro</button>
+    <button class="reveal-btn" onclick="playFull()">🎶 Reveal Full Song</button>
+    <button class="pause-btn" onclick="pauseSong()">⏸ Pause</button>
+    <button class="prev-btn" onclick="prevSong()">⬅ Previous</button>
+    <button class="next-btn" onclick="nextSong()">➡ Next Song</button>
+  </div>
+
+  <h2 id="songCounter"></h2>
+
+  <script>
+    const song = document.getElementById("song");
+    const songCounter = document.getElementById("songCounter");
+
+    // Playlist of songs
+    const playlist = [
+      { file: "https://www.dropbox.com/scl/fi/0txa6abg01rf828593tcx/daako.mp3?rlkey=ds8vyk0hffcn3wo5vf1ad84er&st=1xsnmypl&raw=1", introStart: 30, introDuration: 9, revealStart: 110 },
+      { file: "https://www.dropbox.com/scl/fi/ao1zjeydlv3x5s11ozhb3/kurchi.mp3?rlkey=2qivpv2wpmaw8tg03o4n1755c&st=rms98wnj&raw=1", introStart: 0, introDuration: 6, revealStart: 62 },
+      { file: "https://www.dropbox.com/scl/fi/c7l8jzxfplicjohdbca0r/ramulo.mp3?rlkey=z24pb72elh4g4e6m29t0vzjig&st=6cwa1pdv&raw=1", introStart: 4, introDuration: 4, revealStart: 16 },
+      { file: "https://www.dropbox.com/scl/fi/ykn5hri5hpqzwcg9g2a7u/godari.mp3?rlkey=ly4q7zkkekfr35h7f9i4mf1az&st=5iiivzry&raw=1", introStart: 2, introDuration: 9, revealStart: 16 },
+      { file: "https://www.dropbox.com/scl/fi/q7xkbr8skuvyh6q4zl207/samaja.mp3?rlkey=c17qgkanz4qnvwvgosu7bzjtx&st=l9lkv4s9&raw=1", introStart: 10, introDuration: 8, revealStart: 61 },
+      { file: "https://www.dropbox.com/scl/fi/c009a5bfrpcxlllzr4rhc/inkem.mp3?rlkey=8snhw5l9k2qus0fknhbz64yen&st=9rojct4u&raw=1", introStart: 10, introDuration: 9, revealStart: 28 },
+      { file: "https://www.dropbox.com/scl/fi/oddr1z5u0clct3rchf80b/gabbar.mp3?rlkey=yb71h85guyh2pw6ltkmh8dncc&st=mfocpm3x&raw=1", introStart: 0, introDuration: 10, revealStart: 29 },
+      { file: "https://www.dropbox.com/scl/fi/hq3fmtjj1yk4tsbj80gid/butta.mp3?rlkey=75gam5dpb8owvdpaql0xbl5j9&st=ybttlsh2&raw=1", introStart: 0, introDuration: 8, revealStart: 41 },
+      { file: "https://www.dropbox.com/scl/fi/a87xahsfdycvungd90j6q/abba.mp3?rlkey=aolg4ibasqolqvvv97ndeuet2&st=tovbfok7&raw=1", introStart: 0, introDuration: 11, revealStart: 22 },
+      { file: "https://www.dropbox.com/scl/fi/0643eg8hfj0n5cefhk4ki/andamaina.mp3?rlkey=sphc81tjqdwb1uk97vstxywul&st=bliwy3zn&raw=1", introStart: 0, introDuration: 10, revealStart: 50 },
+      { file: "https://www.dropbox.com/scl/fi/aehof8hz5gktba49k2kqv/tarali.mp3?rlkey=ng4tgfyg4tmc4swfebhgbvqsj&st=lly8zy3r&raw=1", introStart: 0, introDuration: 10, revealStart: 15 },
+      { file: "https://www.dropbox.com/scl/fi/2qyppnonvsszf2xvygta2/andam.mp3?rlkey=759mvilbvh753arwckqsniqoy&st=axnzqu8b&raw=1", introStart: 0, introDuration: 15, revealStart: 43 },
+      { file: "https://www.dropbox.com/scl/fi/gdf5kqwwkzetcxwfnag6z/mukkala.mp3?rlkey=1s1g62675f561tbwmuxkawhxw&st=9n5dy4p5&raw=1", introStart: 0, introDuration: 9, revealStart: 43 },
+      { file: "https://www.dropbox.com/scl/fi/laer8u9sqy5ywytc19v8y/Monica.mp3?rlkey=82wj094z2vcle1mm0okn46sdf&st=kww0hue8&raw=1", introStart: 0, introDuration: 11, revealStart: 40 },
+      { file: "https://www.dropbox.com/scl/fi/4hctww6in6917k8919fn3/Dabidi-Dibidi.mp3?rlkey=di44aurdxg3ysgjusxkgjyjaf&st=32pcb89x&raw=1", introStart: 0, introDuration: 12, revealStart: 71 },
+      { file: "https://www.dropbox.com/scl/fi/8al8hcg8lp3syq7ovwra1/4-Ring-Ringa-SenSongsMp3.Co.mp3?rlkey=0bwyq59gh6w6vdorwwan004jp&st=exu115bg&raw=1", introStart: 0, introDuration: 5, revealStart: 18 },
+      { file: "https://www.dropbox.com/scl/fi/n8riad98t72i0s4oux9v7/09-Brindavanamadi-SenSongsMp3.Co.mp3?rlkey=an78jeml2am2ja3pyadrhdtzj&st=capn9j6g&raw=1", introStart: 10, introDuration: 11, revealStart: 22 },
+      { file: "https://www.dropbox.com/scl/fi/pumnlk59uksexyi4vm53z/Guvva-Gorinkatho-SenSongsMp3.Com.mp3?rlkey=9vyol27sk7dvjxmlj9yixox4c&st=q3yxusgm&raw=1", introStart: 10, introDuration: 12, revealStart: 29 },
+      { file: "https://www.dropbox.com/scl/fi/cltdr9y0q2fenjqo8tpss/Poolu-Gusa-Gusa-PenduJatt.Com.Se.mp3?rlkey=6fq2fzu5f1bnbiy4lsxpepw4g&st=b4u478sq&raw=1", introStart: 0, introDuration: 20, revealStart: 20 },
+      { file: "https://www.dropbox.com/scl/fi/5v946yo9a38sa8cwrxqqw/06-Laahiri-Laahiri-Laahirilo-SenSongsMp3.Co.mp3?rlkey=fzcezq0ww9vb0eu6gptizch51&st=1onflulf&raw=1", introStart: 0, introDuration: 20, revealStart: 22 },
+      { file: "https://www.dropbox.com/scl/fi/wziwbbyqu81sgcyn79nz4/Le..Le..Le..-Naaraaja-SenSongsMp3.Co.mp3?rlkey=a0nd2q0eam59h9643pnwbj62o&st=3gjxmhe8&raw=1", introStart: 0, introDuration: 17, revealStart: 18 },
+      { file: "https://www.dropbox.com/scl/fi/hm7t4e2m3ngzbua8evthq/04-Prema-Enta-www.SenSongsMp3.co.mp3?rlkey=olopd8iih4p1y60d8hsifvg7g&st=faxyv1x4&raw=1", introStart: 15, introDuration: 15, revealStart: 31 },
+      { file: "https://www.dropbox.com/scl/fi/o6ty4kcz3zgko21707wng/01-Bangaru-Kodi-Petta-SenSongsMp3.co.mp3?rlkey=tnw9o3e0pa2ln11enkpham0km&st=tcwb6ff5&raw=1", introStart: 0, introDuration: 18, revealStart: 45 },
+      { file: "https://www.dropbox.com/scl/fi/su8hy34j0ugga8ltot34u/Yamaho-Nee-SenSongsMp3.Co.mp3?rlkey=97ydzm0ya9yi6eagkr17xycgr&st=8f4a0rnz&raw=1", introStart: 0, introDuration: 20, revealStart: 24 },
+      { file: "https://www.dropbox.com/scl/fi/fkgaxi12tj0nzgq1ypvsb/01-Thilana-Thilana-SenSongsMp3.Co.mp3?rlkey=x3rn3bz39vn7ymtbnmpn7el8i&st=g4ulynxj&raw=1", introStart: 20, introDuration: 15, revealStart: 37 },
+      { file: "https://www.dropbox.com/scl/fi/5v25moezqgk4yvdzmalr8/06_-_Kanne_Pitta_Ro_Kannu_Kotta_Ro-SenSongsMp3.co.mp3?rlkey=ywcp7wrqpr8rriobics8wvyh5&st=9sf3u7z2&raw=1", introStart: 24, introDuration: 14, revealStart: 41 },
+      { file: "https://www.dropbox.com/scl/fi/wjsvhth693rikw8cqxud4/01_-_Priya_Ragale-SenSongsMp3.co.mp3?rlkey=mxqtz8yj3lyiuol9c11tt2nfa&st=2oz0ddzn&raw=1", introStart: 40, introDuration: 15, revealStart: 65 },
+      { file: "https://www.dropbox.com/scl/fi/pe652z1rwgho6tgxmhvls/2-Darlingey-SenSongsMp3.Co.mp3?rlkey=v79na5085lxugbntll213grf0&st=thlj263h&raw=1", introStart: 0, introDuration: 15, revealStart: 16 },
+      { file: "https://www.dropbox.com/scl/fi/n9ko3ng40nlgm6tnezxjz/Vayyari-Bhama-SenSongsMp3.Co.mp3?rlkey=9x46lmch96us08nczx0i5r3ag&st=x1hs74ij&raw=1", introStart: 60, introDuration: 20, revealStart: 104 },
+      { file: "https://www.dropbox.com/scl/fi/52wcm1rq0b3j7rur9d02m/O-Navvu-Chalu-SenSongsMp3.Co.mp3?rlkey=ny54mupstjftpbe4voeudmgl8&st=jga35k79&raw=1", introStart: 19, introDuration: 15, revealStart: 37 },
+      { file: "https://www.dropbox.com/scl/fi/xmc69u636yuvy8lba8rg3/O-Priiyatama-SenSongsMp3.Co.mp3?rlkey=d44phfphul6n6jdsts4r126bx&st=dmvqw090&raw=1", introStart: 15, introDuration: 15, revealStart: 54 },
+      { file: "https://www.dropbox.com/scl/fi/u14m62tp8kht3dwur00v8/Nee-Kannu-Neeli-Samudram-SenSongsMp3.Com.mp3?rlkey=xae9wnztcx4bi1jb7i9xt2c7v&st=i6o74m0f&raw=1", introStart: 0, introDuration: 22, revealStart: 60 },
+      { file: "https://www.dropbox.com/scl/fi/st8q34frzlfmbulcn6e6y/Neeli-Neeli-Aakasam-SenSongsMp3.Co.mp3?rlkey=pmkj8iobl8s5k9b94pvhoq39a&st=shtg7byn&raw=1", introStart: 20, introDuration: 15, revealStart: 38 },
+      { file: "https://www.dropbox.com/scl/fi/pcl4ixkqyulc70mq2kjyw/Charuseela-SenSongsmp3.Co.mp3?rlkey=lp5z90i14h6msg0ejig0w5bil&st=d2mp7nnk&raw=1", introStart: 15, introDuration: 20, revealStart: 36 },
+      { file: "https://www.dropbox.com/scl/fi/8uw08lbvyb7cmac7qsk15/Aaradugula-Bullettu-SenSongsMp3.Co.mp3?rlkey=w9fgzl6zyjdu2unon4uva8nzc&st=jy73de2f&raw=1", introStart: 0, introDuration: 26, revealStart: 72 },
+    ];
+
+    // Shuffle function
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    shuffle(playlist); // 🔀 Randomize order
+
+    let currentSongIndex = 0;
+
+    loadSong();
+
+    function loadSong() {
+      const current = playlist[currentSongIndex];
+      song.src = current.file;
+      songCounter.innerText = `Song ${currentSongIndex + 1} of ${playlist.length}`;
+    }
+
+    function playIntro() {
+      const current = playlist[currentSongIndex];
+      song.pause();
+      song.currentTime = current.introStart;
+      song.play();
+
+      setTimeout(() => {
+        song.pause();
+      }, current.introDuration * 1000);
+    }
+
+    function playFull() {
+      const current = playlist[currentSongIndex];
+      song.pause();
+      song.currentTime = current.revealStart;
+      song.play();
+    }
+
+    function pauseSong() {
+      song.pause();
+    }
+
+    function nextSong() {
+      song.pause();
+      currentSongIndex++;
+      if (currentSongIndex >= playlist.length) {
+        alert("🎉 All songs finished!");
+        currentSongIndex = 0;
+      }
+      loadSong();
+    }
+
+    function prevSong() {
+      song.pause();
+      currentSongIndex--;
+      if (currentSongIndex < 0) {
+        currentSongIndex = playlist.length - 1;
+      }
+      loadSong();
+    }
+  </script>
+
+</body>
+
+</html>
